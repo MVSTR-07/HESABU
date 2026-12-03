@@ -9,6 +9,8 @@ import '../core/mpesa/models.dart';
 import '../core/mpesa/ruled_statement_table.dart';
 import '../core/statements/statement_adapter_registry.dart';
 import '../core/statements/statement_provider.dart';
+import '../core/statements/profile_models.dart';
+import '../core/statements/pdf_extraction_pipeline.dart';
 import 'local_store.dart';
 import 'mpesa_pdf_reader.dart';
 
@@ -38,6 +40,7 @@ class MpesaImportService {
     }
     thresholds.validate();
     ParsedStatement parsed;
+    final profileWarnings = <ProfileWarning>[];
     if (format == 'csv') {
       parsed = await _parseCsvOffThreadFor(bytes, provider);
     } else if (format == 'pdf') {
@@ -47,6 +50,8 @@ class MpesaImportService {
               bytes,
               password: password,
               provider: provider,
+              onWarning: profileWarnings.add,
+              onLog: _recordPdfLog,
             )
           : await _pdfReader.read(bytes, password: password);
       parsed = await _parsePdfTextOffThreadFor(text, provider);
@@ -70,6 +75,7 @@ class MpesaImportService {
       transactions: transactions,
       results: results,
       warnings: [
+        ...profileWarnings.map((warning) => warning.message),
         ...parsed.warnings,
         if (unknown > 0)
           '$unknown transaction(s) are unclassified. Review the transaction table.',
@@ -96,6 +102,10 @@ class MpesaImportService {
     store.saveMpesaResults(statement.id, results);
     return store.loadMpesaStatement(statement.id)!;
   }
+}
+
+void _recordPdfLog(PdfExtractionLog log) {
+  // Source/page/strategy only. No paths, passwords or statement text enter logs.
 }
 
 // Keep isolate closures outside the service: no SQLite handles, UI state or PDF

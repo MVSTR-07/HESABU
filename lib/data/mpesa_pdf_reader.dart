@@ -1,10 +1,12 @@
-import 'dart:typed_data';
-
 import 'package:pdfrx_engine/pdfrx_engine.dart';
+import 'package:flutter/services.dart';
 
 import '../core/mpesa/models.dart';
 import '../core/mpesa/pdf_table_layout.dart';
 import '../core/statements/statement_provider.dart';
+import '../core/statements/profile_loader.dart';
+import '../core/statements/profile_models.dart';
+import '../core/statements/pdf_extraction_pipeline.dart';
 import 'pdf_table_rules.dart';
 
 abstract interface class PdfTextReader {
@@ -30,16 +32,24 @@ class LocalPdfTextReader implements PdfTextReader {
     Uint8List bytes, {
     String? password,
     required StatementProvider provider,
+    void Function(ProfileWarning warning)? onWarning,
+    void Function(PdfExtractionLog log)? onLog,
   }) => _read(
     bytes,
     password: password,
     strictMpesaLayout: provider == StatementProvider.mpesa,
+    provider: provider,
+    onWarning: onWarning,
+    onLog: onLog,
   );
 
   Future<String> _read(
     Uint8List bytes, {
     String? password,
     required bool strictMpesaLayout,
+    StatementProvider? provider,
+    void Function(ProfileWarning warning)? onWarning,
+    void Function(PdfExtractionLog log)? onLog,
   }) async {
     if (bytes.isEmpty) {
       throw const StatementImportException('The selected file is empty.');
@@ -75,9 +85,45 @@ class LocalPdfTextReader implements PdfTextReader {
       final text = StringBuffer();
       final table = PdfStatementTable();
       final layoutProblems = <String>[];
+      StatementProfile? profile;
+      if (provider != null) {
+        final profileId = switch (provider) {
+          StatementProvider.ncbaLoop => 'ncba_loop',
+          StatementProvider.coopYea => 'coop_yea',
+          _ => provider.name,
+        };
+        profile = await StatementProfileLoader(
+          (path) async => (await rootBundle.loadString(path)),
+        ).load(profileId);
+      }
       for (final page in document.pages) {
         final extracted = await page.loadText();
-        text.writeln(extracted?.fullText ?? '');
+        final pageText = extracted?.fullText ?? '';
+        if (pageText.trim().isEmpty) {
+          throw StatementImportException(
+            'Page ${page.pageNumber} is image-only. OCR is not enabled; export a digital text PDF or CSV.',
+          );
+        }
+        if (page.pageNumber == 1 &&
+            profile != null &&
+            !profile.matchesFingerprint(pageText)) {
+          onWarning?.call(
+            ProfileWarning(
+              "This doesn't look like a ${profile.label} statement. Continue anyway?",
+            ),
+          );
+        }
+        if (provider != null) {
+          onLog?.call(
+            PdfExtractionLog(
+              sourceId: profile?.id ?? provider.name,
+              page: page.pageNumber,
+              strategy:
+                  profile?.preferredStrategy ?? PdfTableStrategy.positioned,
+            ),
+          );
+        }
+        text.writeln(pageText);
         if (extracted != null && strictMpesaLayout) {
           final words = positionedPdfWords(extracted);
           try {

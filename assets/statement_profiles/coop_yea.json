@@ -1,0 +1,17 @@
+{
+  "id": "coop_yea",
+  "label": "Co-op YEA",
+  "preferredStrategy": "positioned",
+  "fingerprints": ["STATEMENT OF ACCOUNT", "Transaction Details", "Money In", "Money Out", "CO-OP"],
+  "columns": {
+    "date": ["date", "value date"],
+    "details": ["transaction details"],
+    "receipt": ["ref number", "reference"],
+    "moneyIn": ["money in"],
+    "moneyOut": ["money out"],
+    "balance": ["balance"]
+  },
+  "dateFormats": ["dd-MMM-yy", "dd/MM/yyyy"],
+  "amountFormats": ["#,##0.00"],
+  "keywords": ["pay to till", "safaricom charge", "excise duty"]
+}

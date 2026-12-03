@@ -1,0 +1,17 @@
+{
+  "id": "equity",
+  "label": "Equity",
+  "preferredStrategy": "ruled",
+  "fingerprints": ["EQUITY", "STATEMENT OF ACCOUNT", "Particulars", "Money Out", "Money In"],
+  "columns": {
+    "date": ["date", "value"],
+    "details": ["particulars"],
+    "receipt": ["reference", "ref number"],
+    "moneyIn": ["money in"],
+    "moneyOut": ["money out"],
+    "balance": ["balance"]
+  },
+  "dateFormats": ["dd/MM/yyyy", "dd-MMM-yy"],
+  "amountFormats": ["#,##0.00"],
+  "keywords": ["opening balance", "closing balance", "page total"]
+}

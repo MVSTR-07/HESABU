@@ -1,0 +1,17 @@
+{
+  "id": "ncba_loop",
+  "label": "NCBA Loop",
+  "preferredStrategy": "positioned",
+  "fingerprints": ["ACCOUNT STATEMENT", "TransactionType", "Debit", "Credit", "Loop Charge"],
+  "columns": {
+    "date": ["date", "value date"],
+    "details": ["transactiontype & details", "transaction details"],
+    "receipt": ["reference", "transaction id"],
+    "moneyIn": ["credit"],
+    "moneyOut": ["debit"],
+    "balance": ["balance"]
+  },
+  "dateFormats": ["dd MMM yyyy", "yyyy-MM-dd HH:mm:ss"],
+  "amountFormats": ["#,##0.00"],
+  "keywords": ["send money to mobile", "deposit from mobile", "excise duty"]
+}

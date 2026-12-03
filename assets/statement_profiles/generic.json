@@ -1,0 +1,17 @@
+{
+  "id": "generic",
+  "label": "Generic financial statement",
+  "preferredStrategy": "positioned",
+  "fingerprints": [],
+  "columns": {
+    "date": ["date", "transaction date", "value date"],
+    "details": ["details", "particulars", "description", "transaction details"],
+    "receipt": ["receipt no", "reference", "ref number", "transaction id"],
+    "moneyIn": ["money in", "paid in", "credit", "credits"],
+    "moneyOut": ["money out", "withdrawn", "debit", "debits"],
+    "balance": ["balance", "closing balance"]
+  },
+  "dateFormats": ["yyyy-MM-dd", "dd/MM/yyyy", "dd-MMM-yy", "dd MMM yyyy"],
+  "amountFormats": ["#,##0.00", "-#,##0.00"],
+  "keywords": []
+}
