@@ -29,19 +29,12 @@ class _AccountPageState extends State<AccountPage> {
       setState(() => _error = 'Password must be at least 8 characters.');
       return;
     }
-    final accountError = widget.controller.enterDemo(_email.text, create: _create);
+    final accountError = _create
+        ? widget.controller.createDemoAccount(_email.text, _password.text)
+        : widget.controller.loginDemo(_email.text, _password.text);
     if (accountError != null) {
       setState(() => _error = accountError);
       return;
-    }
-    if (_create) {
-      final passwordError = widget.controller.setAccountPassword(_password.text);
-      if (passwordError != null) {
-        setState(() => _error = passwordError);
-      }
-    } else if (widget.controller.hasAccountPassword &&
-        !widget.controller.verifyAccountPassword(_password.text)) {
-      setState(() => _error = 'Incorrect password.');
     }
   }
 

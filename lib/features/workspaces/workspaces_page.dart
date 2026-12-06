@@ -68,13 +68,9 @@ class _WorkspacesPageState extends State<WorkspacesPage> {
       _repository.createSession(workspace.id, value);
       setState(() => _message = 'Analysis session created locally.');
       widget.controller.refresh();
-      // A session is the safe analysis sandbox. Take the user directly to the
-      // tool catalogue so the next step is importing or analysing data.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          widget.controller.navigate(AppPage.tools);
-        }
-      });
+      // Keep the user inside Workspaces so the active session's upload controls
+      // are immediately available. Leaving this page just to import a document
+      // breaks the required workspace -> session -> upload flow.
     } on FormatException catch (error) {
       setState(() => _message = error.message);
     }

@@ -26,14 +26,12 @@ void main() {
       controller.workspaces.activeWorkspace()!.id,
       'October review',
     );
-    controller.navigate(AppPage.tools);
     controller.refresh();
     await tester.pumpAndSettle();
 
-    // Creating a session opens the sandbox's tool catalogue immediately.
-    expect(controller.page, AppPage.tools);
-    controller.navigate(AppPage.workspaces);
-    await tester.pumpAndSettle();
+    // Creating a session keeps the user in the sandbox with upload controls.
+    expect(controller.page, AppPage.workspaces);
     expect(find.text('October review'), findsOneWidget);
+    expect(find.text('Upload documents'), findsOneWidget);
   });
 }

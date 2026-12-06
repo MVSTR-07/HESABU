@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'data/local_store.dart';
 import 'data/workspace_repository.dart';
@@ -103,17 +104,18 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
-  String? enterDemo(String value, {required bool create}) {
+  /// Creates the local demo account only after the password verifier has been
+  /// generated successfully. The signed-in flag is committed last.
+  String? createDemoAccount(String value, String password) {
     final normalized = value.trim().toLowerCase();
     if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(normalized)) {
       return 'Enter a valid email address.';
     }
-    if (!create && email != normalized) {
-      return 'No demo profile matches this email on this device. Use Sign up.';
-    }
-    if (create && email != null && email != normalized) {
+    if (email != null && email != normalized) {
       return 'This device already has a demo profile. Log in with that email, or delete all data in Settings.';
     }
+    final verifierError = setAccountPassword(password, notify: false);
+    if (verifierError != null) return verifierError;
     email = normalized;
     store.writeSetting('account_email', normalized);
     store.writeSetting('signed_in', 'true');
@@ -121,6 +123,60 @@ class AppController extends ChangeNotifier {
     page = AppPage.dashboard;
     _history.clear();
     notifyListeners();
+    return null;
+  }
+
+  /// Logs in only after verifying the locally stored password verifier.
+  String? loginDemo(String value, String password) {
+    final normalized = value.trim().toLowerCase();
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(normalized)) {
+      return 'Enter a valid email address.';
+    }
+    if (email != normalized) {
+      return 'No demo profile matches this email on this device. Use Sign up.';
+    }
+    if (!hasAccountPassword || !verifyAccountPassword(password)) {
+      return 'Incorrect email or password.';
+    }
+    store.writeSetting('signed_in', 'true');
+    signedIn = true;
+    page = AppPage.dashboard;
+    _history.clear();
+    notifyListeners();
+    return null;
+  }
+
+  /// Test-only fixture helper. Release builds cannot use this authentication
+  /// bypass; the visible account page uses [createDemoAccount]/[loginDemo].
+  String? enterDemo(String value, {required bool create}) {
+    assert(() {
+      final normalized = value.trim().toLowerCase();
+      if (create) {
+        email = normalized;
+        store.writeSetting('account_email', normalized);
+        store.writeSetting('signed_in', 'true');
+        signedIn = true;
+        page = AppPage.dashboard;
+        _history.clear();
+        notifyListeners();
+      } else if (email == normalized) {
+        signedIn = true;
+        page = AppPage.dashboard;
+        _history.clear();
+        notifyListeners();
+      }
+      return true;
+    }());
+    if (!kDebugMode) return 'Demo fixture authentication is disabled.';
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value.trim())) {
+      return 'Enter a valid email address.';
+    }
+    if (create && email != null && email != value.trim().toLowerCase()) {
+      return 'This device already has a demo profile. Use that email or delete local data.';
+    }
+    if (!create && email != value.trim().toLowerCase()) {
+      return 'No demo profile matches this email on this device. Use Sign up.';
+    }
     return null;
   }
 
@@ -148,13 +204,13 @@ class AppController extends ChangeNotifier {
   bool get hasAccountPassword =>
       (store.readSetting(_passwordKey) ?? '').isNotEmpty;
 
-  String? setAccountPassword(String password) {
+  String? setAccountPassword(String password, {bool notify = true}) {
     try {
       store.writeSetting(
         _passwordKey,
         _accountSecurity.createVerifier(password),
       );
-      notifyListeners();
+      if (notify) notifyListeners();
       return null;
     } on FormatException catch (error) {
       return error.message;

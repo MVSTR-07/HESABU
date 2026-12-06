@@ -30,6 +30,22 @@ void main() {
     expect(restored.enterDemo('shop@example.test', create: false), isNull);
   });
 
+  test('login never enters the dashboard before password verification', () {
+    final store = MemoryStore();
+    final controller = AppController(store);
+    expect(
+      controller.createDemoAccount('shop@example.test', 'demo-pass-123'),
+      isNull,
+    );
+    controller.signOut();
+    expect(controller.loginDemo('shop@example.test', 'wrong-pass'), isNotNull);
+    expect(controller.signedIn, isFalse);
+    expect(controller.page, AppPage.intro);
+    expect(controller.loginDemo('shop@example.test', 'demo-pass-123'), isNull);
+    expect(controller.signedIn, isTrue);
+    expect(controller.page, AppPage.dashboard);
+  });
+
   test('AI is unavailable and cannot send a request', () async {
     const ai = DisabledAiService();
     final request = AiRequest(

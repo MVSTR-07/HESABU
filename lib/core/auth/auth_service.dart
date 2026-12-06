@@ -10,6 +10,25 @@ abstract interface class AuthService {
   Future<void> deleteAccount();
 }
 
+/// Platform identity adapter. The Flutter UI must never parse or trust a
+/// Google token itself; a production implementation sends the token to the
+/// account service for signature, audience and nonce verification.
+abstract interface class GoogleAuthService {
+  Future<AuthIdentity> signInWithGoogle();
+}
+
+/// Safe default until Google Cloud OAuth clients and the account service exist.
+/// It keeps the button/integration seam available without pretending that a
+/// local client can verify a real Google identity.
+class DisabledGoogleAuthService implements GoogleAuthService {
+  const DisabledGoogleAuthService();
+
+  @override
+  Future<AuthIdentity> signInWithGoogle() async => throw StateError(
+        'Google sign-in is not configured. Add verified Android and desktop OAuth clients first.',
+      );
+}
+
 class AuthIdentity {
   const AuthIdentity({required this.id, required this.email});
   final String id;
