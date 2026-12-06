@@ -68,9 +68,9 @@ class _WorkspacesPageState extends State<WorkspacesPage> {
       _repository.createSession(workspace.id, value);
       setState(() => _message = 'Analysis session created locally.');
       widget.controller.refresh();
-      // Keep the user inside Workspaces so the active session's upload controls
-      // are immediately available. Leaving this page just to import a document
-      // breaks the required workspace -> session -> upload flow.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.controller.navigate(AppPage.sessionHome);
+      });
     } on FormatException catch (error) {
       setState(() => _message = error.message);
     }
@@ -380,7 +380,7 @@ class _WorkspacesPageState extends State<WorkspacesPage> {
         ? () {
             _repository.selectSession(session.id);
             widget.controller.refresh();
-            widget.controller.navigate(AppPage.tools);
+            widget.controller.navigate(AppPage.sessionHome);
           }
         : null,
     trailing: session.state == AnalysisSessionState.active
@@ -391,7 +391,7 @@ class _WorkspacesPageState extends State<WorkspacesPage> {
                 onPressed: () {
                   _repository.selectSession(session.id);
                   widget.controller.refresh();
-                  widget.controller.navigate(AppPage.tools);
+                  widget.controller.navigate(AppPage.sessionHome);
                 },
                 child: const Text('Open tools'),
               ),

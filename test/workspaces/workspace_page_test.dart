@@ -29,9 +29,18 @@ void main() {
     controller.refresh();
     await tester.pumpAndSettle();
 
-    // Creating a session keeps the user in the sandbox with upload controls.
+    // Selecting a session opens its private intake screen.
     expect(controller.page, AppPage.workspaces);
     expect(find.text('October review'), findsOneWidget);
     expect(find.text('Upload documents'), findsOneWidget);
+    controller.workspaces.selectSession(
+      controller.workspaces.sessionsFor(
+        controller.workspaces.activeWorkspace()!.id,
+      ).single.id,
+    );
+    controller.navigate(AppPage.sessionHome);
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    expect(controller.page, AppPage.sessionHome);
   });
 }

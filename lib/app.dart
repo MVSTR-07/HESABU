@@ -15,6 +15,7 @@ import 'features/debts/debts_page.dart';
 import 'features/imports/imports_page.dart';
 import 'features/reports/reports_page.dart';
 import 'features/workspaces/workspaces_page.dart';
+import 'features/workspaces/session_home_page.dart';
 import 'features/tools/tools_page.dart';
 import 'ui/theme.dart';
 import 'ui/glass.dart';
@@ -69,6 +70,7 @@ class _Workspace extends StatelessWidget {
       AppPage.imports => ImportsPage(controller: controller),
       AppPage.reports => ReportsPage(controller: controller),
       AppPage.workspaces => WorkspacesPage(controller: controller),
+      AppPage.sessionHome => SessionHomePage(controller: controller),
       AppPage.statementImport => MpesaPage(
         controller: controller,
         provider: controller.selectedStatementProvider,
@@ -408,12 +410,12 @@ bool _isToolPage(AppPage page) => switch (page) {
   AppPage.debts ||
   AppPage.imports ||
   AppPage.reports ||
-  AppPage.statementImport => true,
+  AppPage.statementImport ||
+  AppPage.sessionHome => true,
   AppPage.intro ||
   AppPage.account ||
   AppPage.dashboard ||
   AppPage.tools ||
   AppPage.workspaces ||
-  AppPage.settings ||
-  AppPage.statementImport => false,
+  AppPage.settings => false,
 };

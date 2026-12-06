@@ -23,6 +23,7 @@ enum AppPage {
   reports,
   workspaces,
   statementImport,
+  sessionHome,
 }
 
 /// Local-only demo identity and entitlement. No server, payment or password
